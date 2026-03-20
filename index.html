@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#1b3b8b" />
+  <meta name="description" content="Fonóloga Herói na Pista — sílabas e frases com Homem-Aranha, carros e voz." />
+  <title>Fonóloga Herói na Pista — Sílabas e frases</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="prefetch" href="jogo3d.html" as="document" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-hero">
+  <div
+    id="tutorialOverlay"
+    class="tutorial-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tutorialTitle"
+    hidden
+  >
+    <div class="tutorial-card">
+      <h2 id="tutorialTitle" class="tutorial-title">Como jogar em 3 passos</h2>
+      <ol class="tutorial-steps" id="tutorialSteps">
+        <li class="tutorial-step is-active" data-step="0">
+          <strong>Ouvir</strong> — toca no alto-falante azul para ouvir a sílaba ou frase.
+        </li>
+        <li class="tutorial-step" data-step="1">
+          <strong>Devagar</strong> (opcional) — se quiseres mais lento, usa o botão da tartaruga.
+        </li>
+        <li class="tutorial-step" data-step="2">
+          <strong>Fala tu!</strong> — toca no microfone vermelho e repete em voz alta.
+        </li>
+      </ol>
+      <div class="tutorial-actions">
+        <button type="button" class="btn btn-tutorial-skip" id="btnTutorialSkip">Saltar</button>
+        <button type="button" class="btn btn-primary" id="btnTutorialNext">Seguinte</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-bubbles" aria-hidden="true"></div>
+  <div class="racing-stripe racing-stripe--top" aria-hidden="true"></div>
+  <div class="racing-stripe racing-stripe--bottom" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="logo logo-duo" role="img" aria-label="Herói e carro de corrida">
+      <span class="logo-spider" aria-hidden="true">🕷️</span>
+      <span class="logo-car" aria-hidden="true">🏎️</span>
+    </div>
+    <div class="titles">
+      <h1>Fonóloga Herói na Pista</h1>
+      <p class="tagline">Com o Homem-Aranha e carros ao estilo Hot Wheels — ouve, repete e ganha super parabéns!</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card intro-card" aria-labelledby="intro-title">
+      <h2 id="intro-title" class="sr-only">Como jogar</h2>
+      <p class="intro-text">
+        Toca no <strong>alto-falante</strong> para ouvir. Depois toca no <strong>microfone</strong> e fala bem alto!
+        Quando acertares, ouves coisas fixes como <em>“Muito bem, herói!”</em> ou <em>“Carro campeão!”</em>
+      </p>
+      <p class="hint-browser">
+        Funciona melhor no <strong>Chrome</strong> ou <strong>Edge</strong> no computador ou tablet, com permissão do microfone.
+        Nos <strong>Opções (adultos)</strong> podes pesquisar sílabas, ativar letras maiores e o ecrã inteiro. No teclado, <kbd>/</kbd> abre a pesquisa.
+      </p>
+      <p class="hint-mobile">
+        <strong>No telemóvel:</strong> segura o aparelho na horizontal se quiseres mais espaço. O microfone costuma pedir permissão à primeira — em iPhone usa
+        <strong>Safari</strong> (definições → Safari → Microfone) e em Android o <strong>Chrome</strong>. Os botões são grandes para tocar com o dedo.
+      </p>
+    </section>
+
+    <p class="page-3d-link-wrap">
+      <a href="jogo3d.html" class="page-3d-link">🎮 Corrida 3D — todas as sílabas na pista</a>
+    </p>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Tipo de jogo">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-mode="syllables" id="tab-syllables">
+        🔤 Sílabas
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mode="phrases" id="tab-phrases">
+        💬 Frases
+      </button>
+    </nav>
+
+    <section class="card game-card" aria-live="polite" aria-atomic="true">
+      <div class="game-top">
+        <span class="emoji-display" id="emojiDisplay" aria-hidden="true">🐱</span>
+        <p class="round-label" id="roundLabel">Sílaba 1 de 8</p>
+        <div
+          class="progress-wrap"
+          id="progressWrap"
+          role="progressbar"
+          aria-valuemin="1"
+          aria-valuemax="1"
+          aria-valuenow="1"
+          aria-valuetext="Sílaba 1 de 1"
+          aria-label="Progresso nesta lista"
+        >
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="stats-bar" id="statsBar" aria-live="polite">
+          <span class="stat stat-streak" id="statStreak" title="Acertos seguidos">🔥 Racha: 0</span>
+          <span class="stat stat-total" id="statTotal" title="Acertos nesta sessão">⭐ Acertos: 0</span>
+        </div>
+      </div>
+
+      <div class="syllable-jump-wrap hidden" id="syllableJumpWrap" aria-label="Saltar para sílabas que começam por">
+        <p class="syllable-jump-title">Saltar para…</p>
+        <div class="syllable-jump-scroll" id="syllableJump"></div>
+      </div>
+
+      <div class="word-stage" id="wordStage">
+        <span class="big-word" id="targetWord">MA</span>
+        <p class="tts-caption" id="ttsCaption" aria-live="polite"></p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-speak" id="btnSpeak" aria-label="Ouvir o som">
+          <span class="btn-icon" aria-hidden="true">🔊</span>
+          <span>Ouvir</span>
+        </button>
+        <button type="button" class="btn btn-slow" id="btnSlow" aria-label="Ouvir mais devagar">
+          <span class="btn-icon" aria-hidden="true">🐢</span>
+          <span>Devagar</span>
+        </button>
+        <button type="button" class="btn btn-mic" id="btnMic" aria-label="Falar agora">
+          <span class="btn-icon mic-pulse" aria-hidden="true">🎤</span>
+          <span>Fala tu!</span>
+        </button>
+      </div>
+
+      <div class="actions actions--secondary">
+        <button type="button" class="btn btn-fav" id="btnFavorite" aria-pressed="false" aria-label="Marcar como favorito">
+          <span class="btn-icon" aria-hidden="true">☆</span>
+          <span>Favorito</span>
+        </button>
+        <button type="button" class="btn btn-echo" id="btnEcho" aria-label="Ouvir de novo o que o microfone ouviu" disabled>
+          <span class="btn-icon" aria-hidden="true">👂</span>
+          <span>Ouvi isto</span>
+        </button>
+        <button type="button" class="btn btn-random" id="btnRandom" aria-label="Escolher ao acaso">
+          <span class="btn-icon" aria-hidden="true">🎲</span>
+          <span>Sorte</span>
+        </button>
+      </div>
+
+      <p class="status" id="statusText">Toca em “Ouvir” e depois em “Fala tu!”</p>
+
+      <details class="adult-panel" id="adultPanel">
+        <summary class="adult-panel-summary">Opções e pesquisa (adultos)</summary>
+        <div class="adult-panel-body">
+          <div class="search-row">
+            <label class="search-label" for="searchInput">Procurar na lista atual</label>
+            <div class="search-controls">
+              <input
+                type="search"
+                class="search-input"
+                id="searchInput"
+                placeholder="Ex.: CHA, carro…"
+                enterkeyhint="search"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" class="btn btn-search-next" id="btnSearchNext" aria-label="Próximo resultado da pesquisa">
+                ↓
+              </button>
+            </div>
+            <p class="search-meta" id="searchMeta" aria-live="polite"></p>
+          </div>
+          <div class="opts-row">
+            <label class="opts-inline-label" for="selLevel">Nível (sílabas)</label>
+            <select class="opts-select" id="selLevel" aria-describedby="selLevelHint">
+              <option value="1">1 — Só vogais (A E I O U)</option>
+              <option value="2">2 — + sílabas simples (P B T…)</option>
+              <option value="3">3 — + C G J X K, QU, GU</option>
+              <option value="4">4 — + CH NH LH e Ç</option>
+              <option value="5" selected>5 — Todas as sílabas</option>
+            </select>
+            <p class="opts-hint" id="selLevelHint">Frases não mudam com o nível.</p>
+          </div>
+          <div class="opts-row">
+            <label class="opts-inline-label" for="selSpeechLang">Voz e microfone</label>
+            <select class="opts-select" id="selSpeechLang">
+              <option value="auto">Automático (navegador)</option>
+              <option value="pt-PT">Portugal (pt-PT)</option>
+              <option value="pt-BR">Brasil (pt-BR)</option>
+            </select>
+          </div>
+          <fieldset class="opts-fieldset">
+            <legend class="opts-legend">Preferências</legend>
+            <label class="opt-label">
+              <input type="checkbox" id="optFavoritesOnly" />
+              Só mostrar favoritos (estrela no cartão)
+            </label>
+            <label class="opt-label">
+              <input type="checkbox" id="optAutoAdvance" />
+              Seguinte automático depois do parabéns (voz)
+            </label>
+            <label class="opt-label">
+              <input type="checkbox" id="optChime" checked />
+              Som festivo ao acertar
+            </label>
+            <label class="opt-label">
+              <input type="checkbox" id="optLarge" />
+              Letras e botões maiores
+            </label>
+            <label class="opt-label">
+              <input type="checkbox" id="optContrast" />
+              Alto contraste
+            </label>
+          </fieldset>
+          <button type="button" class="btn btn-fs" id="btnFullscreen">
+            <span class="btn-icon" aria-hidden="true">⛶</span>
+            <span id="btnFullscreenLabel">Ecrã inteiro</span>
+          </button>
+        </div>
+      </details>
+
+      <div class="celebration hidden" id="celebration" role="status">
+        <span class="celebration-emoji" aria-hidden="true">🎉</span>
+        <p class="celebration-text" id="celebrationText">Muito bem! Parabéns!</p>
+      </div>
+
+      <div class="nav-rounds">
+        <button type="button" class="btn btn-secondary" id="btnPrev" aria-label="Cartão anterior">← Ant.</button>
+        <button type="button" class="btn btn-primary" id="btnNext" aria-label="Cartão seguinte">Seguinte →</button>
+      </div>
+      <p class="keyboard-hint" id="keyboardHint">
+        Dica: <kbd>←</kbd> <kbd>→</kbd> cartão · <kbd>Espaço</kbd> ouvir · <kbd>M</kbd> microfone · <kbd>/</kbd> pesquisa
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Jogo educativo para apoiar a linguagem. Hot Wheels é marca registrada da Mattel — aqui é só diversão ao estilo carros de corrida. Acompanha sempre um adulto.</p>
+    <p class="footer-privacy">
+      A voz vai ao serviço de reconhecimento do teu <strong>navegador</strong> (ex.: Google ou Microsoft), não para este site.
+    </p>
+  </footer>
+
+  <canvas id="confetti" class="confetti-canvas" aria-hidden="true"></canvas>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

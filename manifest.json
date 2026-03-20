@@ -1,0 +1,28 @@
+{
+  "name": "Fonóloga Herói na Pista",
+  "short_name": "Herói Pista",
+  "description": "Sílabas e frases com voz — jogo educativo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b3b8b",
+  "theme_color": "#1b3b8b",
+  "lang": "pt",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pista 3D",
+      "short_name": "3D",
+      "description": "Jogo com carrinho e sílabas",
+      "url": "./jogo3d.html"
+    }
+  ]
+}
